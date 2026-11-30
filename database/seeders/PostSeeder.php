@@ -21,8 +21,8 @@ class PostSeeder extends Seeder
 
         Post::factory()
             ->count(30)
-            ->recycle($tutors)        // автори: лише tutor-и
-            ->recycle($categories)    // наявні категорії
+            ->recycle($tutors)
+            ->recycle($categories)
             ->create()
             ->each(fn (Post $post) => $post->tags()->attach(
                 $tags->random(rand(1, 3))->pluck('id')
