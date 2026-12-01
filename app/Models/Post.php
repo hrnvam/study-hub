@@ -15,7 +15,7 @@ class Post extends Model
     /** @use HasFactory<PostFactory> */
     use HasFactory;
 
-    protected $fillable = ['title', 'content', 'user_id', 'category_id'];
+    protected $fillable = ['title', 'content', 'image_path', 'user_id', 'category_id'];
 
     public function user(): BelongsTo
     {
