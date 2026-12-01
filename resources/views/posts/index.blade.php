@@ -3,7 +3,12 @@
 @section('title', 'Lessons')
 
 @section('content')
-    <h1 class="mb-6 text-3xl font-bold">Lessons</h1>
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <h1 class="text-3xl font-bold">Lessons</h1>
+        @can('create', App\Models\Post::class)
+            <a href="{{ route('posts.create') }}" class="rounded bg-indigo-700 px-4 py-2 font-semibold text-white hover:bg-indigo-800">New lesson</a>
+        @endcan
+    </div>
 
     @if ($posts->isEmpty())
         <p class="text-slate-600">No lessons yet.</p>
@@ -11,7 +16,12 @@
         <ul class="space-y-4">
             @foreach ($posts as $post)
                 <li>
-                    <article class="rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
+                    <article class="flex gap-4 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
+                        @if ($post->image_path)
+                            {{-- Декоративна мініатюра: назва вже є в заголовку, тому alt порожній --}}
+                            <img src="{{ Storage::url($post->image_path) }}" alt="" class="hidden h-24 w-32 shrink-0 rounded object-cover sm:block">
+                        @endif
+                        <div class="min-w-0 flex-1">
                         <h2 class="text-xl font-semibold">
                             <a href="{{ route('posts.show', $post) }}" class="hover:text-indigo-700 hover:underline">{{ $post->title }}</a>
                         </h2>
@@ -34,6 +44,7 @@
                                 {{ $post->comments_count }} {{ Str::plural('comment', $post->comments_count) }}
                                 · {{ $post->likes_count }} {{ Str::plural('like', $post->likes_count) }}
                             </span>
+                        </div>
                         </div>
                     </article>
                 </li>

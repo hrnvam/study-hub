@@ -25,7 +25,28 @@
             </ul>
         @endif
 
+        @if ($post->image_path)
+            <img src="{{ Storage::url($post->image_path) }}" alt="Illustration for {{ $post->title }}"
+                 class="mt-6 max-h-96 w-full rounded object-cover">
+        @endif
+
         <div class="mt-6 whitespace-pre-line leading-relaxed text-slate-800">{{ $post->content }}</div>
+
+        @canany(['update', 'delete'], $post)
+            <div class="mt-6 flex gap-3 border-t border-slate-200 pt-4">
+                @can('update', $post)
+                    <a href="{{ route('posts.edit', $post) }}" class="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">Edit</a>
+                @endcan
+                @can('delete', $post)
+                    <form method="POST" action="{{ route('posts.destroy', $post) }}"
+                          onsubmit="return confirm('Delete this lesson and all its comments?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="rounded border border-red-300 px-4 py-2 text-red-700 hover:bg-red-50">Delete</button>
+                    </form>
+                @endcan
+            </div>
+        @endcanany
     </article>
 
     <section class="mt-8" aria-labelledby="comments-heading">

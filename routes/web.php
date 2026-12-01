@@ -20,5 +20,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-// Пости: поки лише перегляд (створення й редагування додамо наступним кроком)
+// Пости: створювати, редагувати й видаляти можуть лише авторизовані користувачі
+// (хто саме — вирішує PostPolicy). Переглядати можуть усі.
+Route::resource('posts', PostController::class)->except(['index', 'show'])->middleware('auth');
 Route::resource('posts', PostController::class)->only(['index', 'show']);
