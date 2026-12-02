@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,3 +25,8 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 // (хто саме — вирішує PostPolicy). Переглядати можуть усі.
 Route::resource('posts', PostController::class)->except(['index', 'show'])->middleware('auth');
 Route::resource('posts', PostController::class)->only(['index', 'show']);
+
+// Коментарі: поки лише видалення (хто може — вирішує CommentPolicy)
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('comments.destroy');
