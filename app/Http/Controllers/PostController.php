@@ -31,6 +31,9 @@ class PostController extends Controller
         $post->load(['user', 'category', 'tags', 'comments' => fn ($query) => $query->with('user')->latest()])
             ->loadCount('likes');
 
+        // CommentPolicy перевіряє автора уроку; передаємо вже завантажений пост, щоб не робити зайвих запитів
+        $post->comments->each->setRelation('post', $post);
+
         return view('posts.show', compact('post'));
     }
 

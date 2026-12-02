@@ -61,6 +61,16 @@
                     · <time datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time>
                 </p>
                 <p class="mt-1 text-slate-800">{{ $comment->content }}</p>
+                @can('delete', $comment)
+                    <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="mt-2"
+                          onsubmit="return confirm('Delete this comment?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-sm text-red-700 underline hover:text-red-900">
+                            Delete<span class="sr-only"> comment by {{ $comment->user->name }}</span>
+                        </button>
+                    </form>
+                @endcan
             </article>
         @empty
             <p class="text-slate-600">No comments yet.</p>
