@@ -5,23 +5,22 @@ namespace App\Policies;
 use App\Models\Post;
 use App\Models\User;
 
+/**
+ * Ролі та уроки:
+ *  - student: лише читає й коментує;
+ *  - tutor:   публікує уроки, редагує й видаляє лише свої;
+ *  - admin:   публікує, редагує й видаляє будь-які уроки.
+ */
 class PostPolicy
 {
-    /**
-     * Поки що урок може створити будь-який користувач, що увійшов.
-     * Обмеження за ролями (tutor, admin) додамо окремим кроком.
-     */
     public function create(User $user): bool
     {
-        return true;
+        return $user->hasRole('tutor', 'admin');
     }
 
-    /**
-     * Редагувати урок може лише його автор.
-     */
     public function update(User $user, Post $post): bool
     {
-        return $user->id === $post->user_id;
+        return $user->isAdmin() || $user->id === $post->user_id;
     }
 
     public function delete(User $user, Post $post): bool

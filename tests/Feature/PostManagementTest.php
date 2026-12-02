@@ -46,7 +46,7 @@ class PostManagementTest extends TestCase
         $this->post('/posts', $this->validData())->assertRedirect('/login');
     }
 
-    public function test_logged_in_user_creates_lesson_with_tags_and_image(): void
+    public function test_tutor_creates_lesson_with_tags_and_image(): void
     {
         $tutor = $this->userWithRole('tutor');
         $data = $this->validData(['image' => UploadedFile::fake()->image('board.jpg', 800, 600)]);
@@ -100,7 +100,7 @@ class PostManagementTest extends TestCase
     public function test_other_user_cannot_edit_or_delete(): void
     {
         $post = Post::factory()->for($this->userWithRole('tutor'))->create();
-        $otherUser = $this->userWithRole('tutor');
+        $otherUser = $this->userWithRole('tutor'); // інший tutor, не автор
 
         $this->actingAs($otherUser)->get(route('posts.edit', $post))->assertForbidden();
         $this->actingAs($otherUser)->put(route('posts.update', $post), $this->validData())->assertForbidden();
@@ -119,5 +119,27 @@ class PostManagementTest extends TestCase
 
         $this->assertModelMissing($post);
         Storage::disk('public')->assertMissing($image);
+    }
+
+    public function test_student_cannot_create_lessons(): void
+    {
+        $student = $this->userWithRole('student');
+
+        $this->actingAs($student)->get('/posts')->assertDontSee('New lesson');
+        $this->actingAs($student)->get('/posts/create')->assertForbidden();
+        $this->actingAs($student)->post('/posts', $this->validData())->assertForbidden();
+        $this->assertDatabaseCount('posts', 0);
+    }
+
+    public function test_admin_can_edit_and_delete_any_lesson(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $post = Post::factory()->for($this->userWithRole('tutor'))->create();
+
+        $this->actingAs($admin)->get(route('posts.show', $post))->assertSee('Edit')->assertSee('Delete');
+        $this->actingAs($admin)->get(route('posts.edit', $post))->assertOk();
+        $this->actingAs($admin)->delete(route('posts.destroy', $post))->assertRedirect(route('posts.index'));
+
+        $this->assertModelMissing($post);
     }
 }
