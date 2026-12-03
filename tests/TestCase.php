@@ -10,7 +10,6 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Тестам не потрібні зібрані CSS/JS, тож не шукаємо manifest від Vite
         $this->withoutVite();
     }
 }

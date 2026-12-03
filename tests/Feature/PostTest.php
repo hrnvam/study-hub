@@ -13,10 +13,8 @@ class PostTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_lessons_are_listed_newest_first_and_paginated(): void
     {
-        // 12 постів з різними датами; одна категорія на всі, бо CategoryFactory бере назви з короткого унікального списку
         $category = Category::factory()->create();
         foreach (range(1, 12) as $day) {
             Post::factory()->recycle($category)->create([

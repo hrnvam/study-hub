@@ -12,10 +12,6 @@ use Illuminate\View\View;
 
 class CommentController extends Controller
 {
-    /**
-     * Зберігає коментар. Відповідає JSON для AJAX-запиту (fetch з Accept: application/json)
-     * і редиректом для звичайної форми, тож працює і без JavaScript.
-     */
     public function store(StoreCommentRequest $request, Post $post): JsonResponse|RedirectResponse
     {
         Gate::authorize('create', Comment::class);

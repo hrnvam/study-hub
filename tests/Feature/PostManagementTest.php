@@ -100,7 +100,7 @@ class PostManagementTest extends TestCase
     public function test_other_user_cannot_edit_or_delete(): void
     {
         $post = Post::factory()->for($this->userWithRole('tutor'))->create();
-        $otherUser = $this->userWithRole('tutor'); // інший tutor, не автор
+        $otherUser = $this->userWithRole('tutor');
 
         $this->actingAs($otherUser)->get(route('posts.edit', $post))->assertForbidden();
         $this->actingAs($otherUser)->put(route('posts.update', $post), $this->validData())->assertForbidden();

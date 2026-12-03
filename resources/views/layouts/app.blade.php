@@ -8,7 +8,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    {{-- WCAG 2.4.1: посилання для переходу одразу до основного вмісту з клавіатури --}}
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:shadow">
         Skip to main content
     </a>
@@ -25,7 +24,7 @@
                 </li>
                 @auth
                     <li class="text-slate-600">
-                        {{ auth()->user()->name }}
+                        <a href="{{ route('users.show', auth()->user()) }}" class="hover:text-indigo-700">{{ auth()->user()->name }}</a>
                         <span class="rounded bg-slate-100 px-2 py-0.5 text-xs">{{ auth()->user()->role?->name }}</span>
                     </li>
                     <li>

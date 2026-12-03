@@ -8,7 +8,6 @@ class StoreCommentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Право доступу перевіряє CommentPolicy в контролері
         return true;
     }
 

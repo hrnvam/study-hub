@@ -5,17 +5,10 @@ namespace App\Policies;
 use App\Models\Comment;
 use App\Models\User;
 
-/**
- * Ролі та коментарі:
- *  - автор коментаря може його редагувати й видаляти;
- *  - tutor модерує: видаляє будь-які коментарі під своїми уроками;
- *  - admin редагує й видаляє будь-які коментарі.
- */
 class CommentPolicy
 {
     public function create(User $user): bool
     {
-        // Коментувати може кожен, хто увійшов, незалежно від ролі
         return true;
     }
 

@@ -19,7 +19,6 @@ class RegisterController extends Controller
 
     public function store(RegisterRequest $request): RedirectResponse
     {
-        // Нові користувачі реєструються як студенти; tutor і admin призначаються окремо.
         $user = User::create([
             ...$request->validated(),
             'role_id' => Role::where('name', 'student')->value('id'),

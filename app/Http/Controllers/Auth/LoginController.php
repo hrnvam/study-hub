@@ -29,7 +29,6 @@ class LoginController extends Controller
             ]);
         }
 
-        // Новий id сесії захищає від session fixation
         $request->session()->regenerate();
 
         return redirect()->intended(route('posts.index'));
