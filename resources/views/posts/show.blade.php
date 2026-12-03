@@ -51,29 +51,40 @@
 
     <section class="mt-8" aria-labelledby="comments-heading">
         <h2 id="comments-heading" class="mb-4 text-2xl font-semibold">
-            Comments ({{ $post->comments->count() }})
+            Comments (<span id="comment-count">{{ $post->comments->count() }}</span>)
         </h2>
 
-        @forelse ($post->comments as $comment)
-            <article class="mb-3 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                <p class="text-sm text-slate-600">
-                    <span class="font-medium text-slate-800">{{ $comment->user->name }}</span>
-                    · <time datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->diffForHumans() }}</time>
-                </p>
-                <p class="mt-1 text-slate-800">{{ $comment->content }}</p>
-                @can('delete', $comment)
-                    <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="mt-2"
-                          onsubmit="return confirm('Delete this comment?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-sm text-red-700 underline hover:text-red-900">
-                            Delete<span class="sr-only"> comment by {{ $comment->user->name }}</span>
-                        </button>
-                    </form>
-                @endcan
-            </article>
-        @empty
-            <p class="text-slate-600">No comments yet.</p>
-        @endforelse
+        @auth
+            {{-- data-ajax-comment: resources/js/comments.js надсилає форму через fetch().
+                 Без JavaScript форма працює як звичайна. --}}
+            <form method="POST" action="{{ route('comments.store', $post) }}" data-ajax-comment novalidate
+                  class="mb-6 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+                @csrf
+                <label for="comment-content" class="mb-1 block font-medium">Add a comment</label>
+                <textarea id="comment-content" name="content" rows="3" required maxlength="1000"
+                          class="w-full rounded border border-slate-300 px-3 py-2 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                          aria-describedby="comment-content-error"
+                          @error('content') aria-invalid="true" @enderror>{{ old('content') }}</textarea>
+                <p id="comment-content-error" class="mt-1 text-sm text-red-700" data-error-for="content">@error('content'){{ $message }}@enderror</p>
+                <button type="submit" class="mt-2 rounded bg-indigo-700 px-4 py-2 font-semibold text-white hover:bg-indigo-800 disabled:opacity-60">
+                    Post comment
+                </button>
+            </form>
+        @else
+            <p class="mb-6 text-slate-600">
+                <a href="{{ route('login') }}" class="text-indigo-700 underline">Log in</a> to join the discussion.
+            </p>
+        @endauth
+
+        {{-- Екранні читачі озвучать повідомлення про новий коментар --}}
+        <p id="comment-status" class="sr-only" role="status" aria-live="polite"></p>
+
+        <div id="comment-list">
+            @foreach ($post->comments as $comment)
+                @include('comments._comment')
+            @endforeach
+        </div>
+
+        <p id="no-comments" class="text-slate-600 @if ($post->comments->isNotEmpty()) hidden @endif">No comments yet.</p>
     </section>
 @endsection
