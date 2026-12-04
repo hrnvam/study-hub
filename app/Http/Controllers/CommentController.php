@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCommentRequest;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Notifications\NewCommentNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -20,6 +21,10 @@ class CommentController extends Controller
             'content' => $request->validated('content'),
             'user_id' => $request->user()->id,
         ]);
+
+        if ($post->user_id !== $request->user()->id) {
+            $post->user->notify(new NewCommentNotification($comment));
+        }
 
         if ($request->expectsJson()) {
             $comment->setRelation('post', $post)->load('user');

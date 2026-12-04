@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Comment;
 use App\Models\Post;
+use App\Notifications\NewLikeNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -31,6 +32,10 @@ class LikeController extends Controller
             $existing->delete();
         } else {
             $likeable->likes()->create(['user_id' => $request->user()->id]);
+
+            if ($likeable->user_id !== $request->user()->id) {
+                $likeable->user->notify(new NewLikeNotification($request->user(), $likeable));
+            }
         }
     }
 }
