@@ -16,11 +16,10 @@ class PostController extends Controller
 {
     public function index(): View
     {
-        // Eager loading (with) прибирає проблему N+1 запитів у списку
         $posts = Post::with(['user', 'category', 'tags'])
             ->withCount(['comments', 'likes'])
             ->latest()
-            ->latest('id') // у сідерах дати однакові, id дає стабільний порядок між сторінками
+            ->latest('id')
             ->paginate(10);
 
         return view('posts.index', compact('posts'));
@@ -28,10 +27,17 @@ class PostController extends Controller
 
     public function show(Post $post): View
     {
-        $post->load(['user', 'category', 'tags', 'comments' => fn ($query) => $query->with('user')->latest()])
-            ->loadCount('likes');
+        $likedByMe = ['likes as liked_by_me' => fn ($query) => $query->where('user_id', auth()->id())];
 
-        // CommentPolicy перевіряє автора уроку; передаємо вже завантажений пост, щоб не робити зайвих запитів
+        $post->load([
+            'user',
+            'category',
+            'tags',
+            'comments' => fn ($query) => $query->with('user')->withCount('likes')->withExists($likedByMe)->latest(),
+        ])
+            ->loadCount('likes')
+            ->loadExists($likedByMe);
+
         $post->comments->each->setRelation('post', $post);
 
         return view('posts.show', compact('post'));
@@ -54,7 +60,6 @@ class PostController extends Controller
             $data['image_path'] = $request->file('image')->store('posts', 'public');
         }
 
-        // Автор — поточний користувач, а не значення з форми
         $post = $request->user()->posts()->create($data);
         $post->tags()->sync($request->validated('tags', []));
 
@@ -74,7 +79,6 @@ class PostController extends Controller
 
         $data = $request->safe()->only(['title', 'content', 'category_id']);
 
-        // Нова картинка або прапорець "видалити" — старий файл прибираємо з диска
         if ($request->hasFile('image') || $request->boolean('remove_image')) {
             $this->deleteImage($post);
             $data['image_path'] = $request->hasFile('image')
@@ -93,14 +97,12 @@ class PostController extends Controller
         Gate::authorize('delete', $post);
 
         $this->deleteImage($post);
-        $post->delete(); // коментарі видаляються каскадно (cascadeOnDelete у міграції)
+        $post->delete();
 
         return redirect()->route('posts.index')->with('status', 'Lesson deleted.');
     }
 
     /**
-     * Категорії й теги для випадних списків у формі.
-     *
      * @return array<string, mixed>
      */
     private function formOptions(): array

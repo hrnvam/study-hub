@@ -5,16 +5,15 @@
 @section('content')
     <p class="mb-4"><a href="{{ route('posts.index') }}" class="text-indigo-700 underline">&larr; All lessons</a></p>
 
-    <article class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <article id="lesson" class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <h1 class="text-3xl font-bold">{{ $post->title }}</h1>
 
         <p class="mt-2 text-sm text-slate-600">
-            by <span class="font-medium text-slate-800">{{ $post->user->name }}</span>
+            by <a href="{{ route('users.show', $post->user) }}" class="font-medium text-indigo-700 underline">{{ $post->user->name }}</a>
             @if ($post->category)
                 in <span class="font-medium text-slate-800">{{ $post->category->name }}</span>
             @endif
             · <time datetime="{{ $post->created_at->toIso8601String() }}">{{ $post->created_at->format('j M Y') }}</time>
-            · {{ $post->likes_count }} {{ Str::plural('like', $post->likes_count) }}
         </p>
 
         @if ($post->tags->isNotEmpty())
@@ -31,6 +30,15 @@
         @endif
 
         <div class="mt-6 whitespace-pre-line leading-relaxed text-slate-800">{{ $post->content }}</div>
+
+        <div class="mt-4">
+            @include('likes._button', [
+                'action' => route('posts.like', $post),
+                'liked' => (bool) $post->liked_by_me,
+                'count' => $post->likes_count,
+                'label' => 'this lesson',
+            ])
+        </div>
 
         @canany(['update', 'delete'], $post)
             <div class="mt-6 flex gap-3 border-t border-slate-200 pt-4">
@@ -55,8 +63,6 @@
         </h2>
 
         @auth
-            {{-- data-ajax-comment: resources/js/comments.js надсилає форму через fetch().
-                 Без JavaScript форма працює як звичайна. --}}
             <form method="POST" action="{{ route('comments.store', $post) }}" data-ajax-comment novalidate
                   class="mb-6 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
                 @csrf
@@ -76,7 +82,6 @@
             </p>
         @endauth
 
-        {{-- Екранні читачі озвучать повідомлення про новий коментар --}}
         <p id="comment-status" class="sr-only" role="status" aria-live="polite"></p>
 
         <div id="comment-list">
