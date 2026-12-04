@@ -18,7 +18,6 @@
                 <li>
                     <article class="flex gap-4 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200">
                         @if ($post->image_path)
-                            {{-- Декоративна мініатюра: назва вже є в заголовку, тому alt порожній --}}
                             <img src="{{ Storage::url($post->image_path) }}" alt="" class="hidden h-24 w-32 shrink-0 rounded object-cover sm:block">
                         @endif
                         <div class="min-w-0 flex-1">
@@ -27,7 +26,7 @@
                         </h2>
 
                         <p class="mt-1 text-sm text-slate-600">
-                            by <span class="font-medium text-slate-800">{{ $post->user->name }}</span>
+                            by <a href="{{ route('users.show', $post->user) }}" class="font-medium text-indigo-700 underline">{{ $post->user->name }}</a>
                             @if ($post->category)
                                 in <span class="font-medium text-slate-800">{{ $post->category->name }}</span>
                             @endif
@@ -51,7 +50,6 @@
             @endforeach
         </ul>
 
-        {{-- Пагінація: Tailwind-шаблон Laravel за замовчуванням --}}
         <nav class="mt-8" aria-label="Pagination">
             {{ $posts->links() }}
         </nav>
