@@ -22,7 +22,21 @@
                        class="hover:text-indigo-700 @if (request()->routeIs('posts.*')) font-semibold text-indigo-700 @endif"
                        @if (request()->routeIs('posts.*')) aria-current="page" @endif>Lessons</a>
                 </li>
+                <li>
+                    <a href="{{ route('dictionary.show') }}"
+                       class="hover:text-indigo-700 @if (request()->routeIs('dictionary.*')) font-semibold text-indigo-700 @endif"
+                       @if (request()->routeIs('dictionary.*')) aria-current="page" @endif>Dictionary</a>
+                </li>
                 @auth
+                    @php($unread = auth()->user()->unreadNotifications()->count())
+                    <li>
+                        <a href="{{ route('notifications.index') }}" class="inline-flex items-center gap-1 hover:text-indigo-700">
+                            Notifications
+                            @if ($unread > 0)
+                                <span class="rounded-full bg-pink-600 px-2 py-0.5 text-xs font-semibold text-white">{{ $unread }}<span class="sr-only"> unread</span></span>
+                            @endif
+                        </a>
+                    </li>
                     <li class="text-slate-600">
                         <a href="{{ route('users.show', auth()->user()) }}" class="hover:text-indigo-700">{{ auth()->user()->name }}</a>
                         <span class="rounded bg-slate-100 px-2 py-0.5 text-xs">{{ auth()->user()->role?->name }}</span>
