@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'dictionary' => [
+        'url' => env('DICTIONARY_API_URL', 'https://api.dictionaryapi.dev/api/v2/entries/en'),
+        'timeout' => (int) env('DICTIONARY_API_TIMEOUT', 5),
+    ],
+
 ];
