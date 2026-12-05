@@ -29,7 +29,5 @@
         <p class="text-slate-600">No notifications yet.</p>
     @endforelse
 
-    <nav class="mt-8" aria-label="Pagination">
-        {{ $notifications->links() }}
-    </nav>
+    {{ $notifications->links('pagination.links') }}
 @endsection

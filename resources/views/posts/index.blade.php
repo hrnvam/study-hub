@@ -50,8 +50,6 @@
             @endforeach
         </ul>
 
-        <nav class="mt-8" aria-label="Pagination">
-            {{ $posts->links() }}
-        </nav>
+        {{ $posts->links('pagination.links') }}
     @endif
 @endsection

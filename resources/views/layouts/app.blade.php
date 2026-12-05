@@ -13,10 +13,10 @@
     </a>
 
     <header class="border-b border-slate-200 bg-white">
-        <nav class="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3" aria-label="Main">
+        <nav class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3" aria-label="Main">
             <a href="{{ route('posts.index') }}" class="text-xl font-bold text-indigo-700">StudyHub</a>
 
-            <ul class="flex items-center gap-4 text-sm">
+            <ul class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 <li>
                     <a href="{{ route('posts.index') }}"
                        class="hover:text-indigo-700 @if (request()->routeIs('posts.*')) font-semibold text-indigo-700 @endif"
@@ -55,7 +55,7 @@
         </nav>
     </header>
 
-    <main id="main" class="mx-auto max-w-4xl px-4 py-8">
+    <main id="main" tabindex="-1" class="mx-auto max-w-4xl px-4 py-8 focus:outline-none">
         @if (session('status'))
             <div role="status" class="mb-6 rounded border border-green-300 bg-green-50 px-4 py-3 text-green-800">
                 {{ session('status') }}

@@ -32,10 +32,10 @@
         <div class="mt-6 whitespace-pre-line leading-relaxed text-slate-800">{{ $post->content }}</div>
 
         <form method="GET" action="{{ route('dictionary.show') }}" class="mt-6 flex flex-wrap items-end gap-2 rounded bg-slate-50 p-3">
-            <div>
+            <div class="min-w-0 flex-1">
                 <label for="lookup-word" class="mb-1 block text-sm font-medium">New word in this lesson?</label>
                 <input id="lookup-word" name="word" type="search" maxlength="50" placeholder="e.g. deduction"
-                       class="rounded border border-slate-300 px-3 py-1.5 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                       class="w-full rounded border border-slate-300 px-3 py-1.5 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200">
             </div>
             <button type="submit" class="rounded border border-indigo-300 px-3 py-1.5 text-indigo-800 hover:bg-indigo-50">Look it up</button>
         </form>
